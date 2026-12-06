@@ -8,11 +8,24 @@ export type OptionSnapshot = {
   origin: 'default' | 'user' | 'restored' | 'unknown'
 }
 
+type Limitation = {
+  target: string
+  reason: 'unknown-origin' | 'unknown-price'
+}
+
 export function audit(options: readonly OptionSnapshot[]) {
-  return options.flatMap(option => {
+  const limitations: Limitation[] = []
+  const findings = options.flatMap(option => {
     const amount = option.priceAgorot
-    if (!option.optional || !option.initialChecked || !option.checked ||
-        option.origin !== 'default' || amount === null || !Number.isSafeInteger(amount) || amount <= 0) {
+    if (!option.optional || !option.checked || option.origin === 'user' ||
+        option.origin === 'restored' || option.initialChecked === false) return []
+    if (amount === null || !Number.isSafeInteger(amount)) {
+      limitations.push({ target: option.id, reason: 'unknown-price' })
+      return []
+    }
+    if (amount <= 0) return []
+    if (option.origin === 'unknown' || option.initialChecked === null) {
+      limitations.push({ target: option.id, reason: 'unknown-origin' })
       return []
     }
     return [{
@@ -23,4 +36,5 @@ export function audit(options: readonly OptionSnapshot[]) {
       recommendation: 'Leave the box unchecked and let the buyer add coverage.',
     }]
   })
+  return { findings, limitations }
 }

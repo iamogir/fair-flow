@@ -33,16 +33,30 @@ label b { margin-left:auto }
 .total strong { font-size:25px }
 .badge { display:table; padding:5px 11px; margin:25px 0 15px; color:#884209; background:#ffefd9; border-radius:18px; font-size:13px; font-weight:600 }
 .clear { background:#ddf7ef; color:#106453 }
+.limited { background:#e9edfa; color:#384d80 }
 .advice { margin:20px 0 12px; background:#f5f4fb; padding:16px; border-radius:12px; font-size:15px }
 .advice p { margin-top:4px }
 .locate { color:#5f3bd6; padding-left:0 }
 footer { margin-top:22px; text-align:center }
+nav button[aria-pressed=true] { background:#eeebff; box-shadow:none }
+.consent h2 { margin:22px 0 10px; font-size:26px }
+.actions { display:grid; justify-items:center; gap:12px; margin-top:26px }
+.actions button { width:100%; padding:14px; background:#6045ce; color:white; font-size:16px }
+.actions button:hover { background:#4934a4 }
+.actions .subtle { width:auto; padding:5px 8px; background:transparent; color:#666574; font:400 13px system-ui; text-decoration:underline }
+.actions .subtle:hover, .actions .subtle:focus { background:#fff3af; color:#242039 }
+.actions .subtle:focus { outline:3px solid #6045ce; outline-offset:4px }
+@media(max-width:420px) {
+  nav button { padding:9px 6px; font-size:13px }
+  .switch { flex-wrap:wrap; justify-content:center }
+}
 @media(max-width:740px) {
   main,header div { width:91% }
   main { padding:30px 0 }
   .grid { grid-template-columns:1fr }
   section { padding:19px }
   button { padding:10px }
-  .toolbar { margin-top:22px }
+  .toolbar { margin-top:22px; flex-wrap:wrap; gap:6px }
+  .switch button { padding:10px 8px; white-space:nowrap }
   .ticket strong { font-size:28px }
 }

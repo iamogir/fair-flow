@@ -5,3 +5,5 @@ output/playwright/
 .DS_Store
 .env*
 .idea/
+test-results/
+playwright-report/
