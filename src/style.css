@@ -1,0 +1,48 @@
+* { box-sizing: border-box }
+body { margin:0; color:#201f32; background:#f6f6fa; font:16px/1.5 system-ui,sans-serif }
+main, header div { width:min(94%, 960px); margin:auto }
+header { background:white; border-bottom:1px solid #e4e4ee; color:#605f73; font-size:14px }
+header div { height:72px }
+.brand { font-size:21px; letter-spacing:-1px; color:#262438 }
+i { display:inline-grid; place-items:center; background:#6145dc; color:white; width:34px; border-radius:10px; margin-right:6px; font: bold 30px/34px system-ui }
+main { padding:52px 0 }
+small { color:#6045ce; font:bold 12px monospace; letter-spacing:1.2px }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(32px,5vw,52px); line-height:1.15; letter-spacing:-.05em; margin:10px 0 }
+h2 { font-size:20px; letter-spacing:-.6px }
+h3 { font-size:24px; letter-spacing:-.8px; margin-bottom:9px }
+p,footer { color:#626177 }
+.row,.toolbar,.switch,label { display:flex; align-items:center; justify-content:space-between }
+.toolbar { margin:32px 0 18px }
+.switch { background:#e9e9f2; padding:4px; border-radius:12px }
+button { cursor:pointer; font:600 14px system-ui; border:0; color:#534f69; background:transparent; padding:10px 16px; border-radius:9px }
+button:hover { color:#4421c5; background:#eeebff }
+button[aria-pressed=true] { color:#5536ce; background:white; box-shadow:0 1px 4px #21204122 }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+section { padding:28px; border-radius:20px; background:white; border:1px solid #e2e1ec; box-shadow:0 4px 10px #24214804 }
+section small,footer { font-size:12px; color:#706e81 }
+.ticket { margin:24px 0; position:relative; isolation:isolate; color:white; border-radius:12px; background:linear-gradient(125deg,#251457,#8759f1); padding:20px; height:124px; overflow:hidden }
+.ticket svg { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.ticket strong { display:block; font:italic bold 34px Georgia; letter-spacing:-1px }
+.ticket span { font:bold 10px monospace; letter-spacing:1.8px }
+label { margin:14px -8px; padding:8px; gap:9px; cursor:pointer; border-radius:6px }
+label:focus-within { outline:3px solid #7755ea; background:#f5f2ff }
+input { margin:0; width:18px; height:18px; accent-color:#6241d9 }
+label b { margin-left:auto }
+.total { border-top:1px dashed #cccbd8; padding-top:18px; font-size:19px }
+.total strong { font-size:25px }
+.badge { display:table; padding:5px 11px; margin:25px 0 15px; color:#884209; background:#ffefd9; border-radius:18px; font-size:13px; font-weight:600 }
+.clear { background:#ddf7ef; color:#106453 }
+.advice { margin:20px 0 12px; background:#f5f4fb; padding:16px; border-radius:12px; font-size:15px }
+.advice p { margin-top:4px }
+.locate { color:#5f3bd6; padding-left:0 }
+footer { margin-top:22px; text-align:center }
+@media(max-width:740px) {
+  main,header div { width:91% }
+  main { padding:30px 0 }
+  .grid { grid-template-columns:1fr }
+  section { padding:19px }
+  button { padding:10px }
+  .toolbar { margin-top:22px }
+  .ticket strong { font-size:28px }
+}
