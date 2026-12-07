@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { auditConsent } from './consent.ts'
 import { readConsent } from './dom.ts'
+import { highlight } from './overlay.ts'
+import { createScanScheduler } from './scheduler.ts'
 
 const variants = ['A · Equal', 'B · Subtle', 'C · Extra step'] as const
 type Variant = typeof variants[number]
@@ -8,17 +10,41 @@ type Variant = typeof variants[number]
 function ConsentDemo({ variant }: { variant: Variant }) {
   const dialog = useRef<HTMLElement>(null)
   const reject = useRef<HTMLButtonElement>(null)
+  const removeHighlight = useRef<(() => void) | undefined>(undefined)
+  const rescan = useRef<(() => void) | undefined>(undefined)
   const [screen, setScreen] = useState<'banner' | 'preferences' | 'accepted' | 'rejected'>('banner')
   const [result, setResult] = useState<ReturnType<typeof auditConsent>>({ kind: 'unknown' })
   useLayoutEffect(() => {
     // Retain the first-screen audit while the visitor explores the next step.
     if (screen !== 'banner') return
     const root = dialog.current!
-    const scan = () => setResult(auditConsent(readConsent(root)))
-    scan()
-    const observer = new ResizeObserver(scan)
-    root.querySelectorAll('button').forEach(button => observer.observe(button))
-    return () => observer.disconnect()
+    const scheduler = createScanScheduler(() => {
+      const next = auditConsent(readConsent(root))
+      if (next.kind !== 'locate') removeHighlight.current?.()
+      setResult(next)
+    })
+    // Observe only the demo banner. The report and overlay are outside it.
+    const sizes = new ResizeObserver(scheduler.schedule)
+    function observeButtons() {
+      sizes.disconnect()
+      root.querySelectorAll('button').forEach(button => sizes.observe(button))
+    }
+    const mutations = new MutationObserver(records => {
+      if (records.some(record => record.type === 'childList')) observeButtons()
+      scheduler.schedule()
+    })
+    mutations.observe(root, { subtree: true, childList: true, attributes: true, characterData: true })
+    observeButtons()
+    rescan.current = scheduler.flush
+    scheduler.flush()
+    return () => {
+      mutations.disconnect()
+      sizes.disconnect()
+      scheduler.cancel()
+      rescan.current = undefined
+      removeHighlight.current?.()
+      removeHighlight.current = undefined
+    }
   }, [screen])
 
   return <div className="grid">
@@ -58,7 +84,10 @@ function ConsentDemo({ variant }: { variant: Variant }) {
         <div className="badge limited">Visual hint</div>
         <h3>Looking for Reject all?</h3>
         <p>The accept button has {result.ratio.toFixed(1)} times the area of the refusal control. The refusal text is {result.fontSize}px.</p>
-        {screen === 'banner' && <button className="locate" onClick={() => reject.current?.focus()}>Highlight Reject all ↗</button>}
+        {screen === 'banner' && <button className="locate" onClick={() => {
+          removeHighlight.current?.()
+          if (reject.current) removeHighlight.current = highlight(reject.current)
+        }}>Highlight Reject all ↗</button>}
       </>}
       {result.kind === 'extra-step' && <>
         <div className="badge">● 1 finding</div>
@@ -67,6 +96,7 @@ function ConsentDemo({ variant }: { variant: Variant }) {
         <div className="advice"><b>Suggested fix</b><p>Place Reject all beside Accept all on the first screen.</p></div>
       </>}
       {result.kind === 'unknown' && <p>Insufficient evidence to compare the choices.</p>}
+      {screen === 'banner' && <button className="locate" onClick={() => rescan.current?.()}>Scan again</button>}
     </section>
   </div>
 }

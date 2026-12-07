@@ -9,10 +9,12 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`. Open the local URL pri
 ### Cookies · FF-002
 
 - **A · Equal** offers both actions directly. No finding.
-- **B · Subtle** offers a visual hint. **Highlight Reject all** focuses the refusal button without activating it. The highlight lasts until focus moves.
+- **B · Subtle** offers a visual hint. **Highlight Reject all** focuses the refusal button without activating it. A separate Shadow DOM overlay follows the button until focus moves or you press Escape.
 - **C · Extra step** warns about the missing first-screen refusal. Choose **Manage preferences**, then **Reject all**. The report keeps the original banner assessment.
 
 The [consent rule](src/consent.ts) compares marked controls in a single demo banner. The hint requires at least a 2:1 area ratio and a refusal font size at most 85% of the acceptance font size. These are experimental thresholds. The second screen is known in this fixture. A real site would require observing the path to confirm its length.
+
+The first screen is scanned immediately. Changes inside the banner trigger a rescan after 300 ms of quiet or 2 seconds of continuous changes, whichever comes first. **Scan again** runs immediately and clears pending timers. The report and highlight live outside the observed banner.
 
 ### Checkout · FF-001
 
